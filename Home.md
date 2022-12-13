@@ -131,6 +131,10 @@ quant \
 -o $quantdir \
 --threads 6
 ```
+# Converting GFF to GTF 
 
+```
+/lustre/isaac/proj/UTK0208/rnaseq/software/gffread-0.12.7.Linux_x86_64/gffread -E ../genome/GCF_000001635.27_GRCm39/GCF_000001635.27_GRCm39_genomic.gff -T -o GCF_000001635.27_GRCm39_genomic.gtf
 
+```
 
