@@ -1,24 +1,31 @@
 Welcome to the EPP622-Exam-4-Fall-2022 wiki!
 
-```
-#Initial setup
-ssh pdowker@login.isaac.utk.edu
-cd /lustre/isaac/scratch/pdowker/
-mkdir trimmed
-cd trimmed/
-cp /lustre/isaac/scratch/aelshaar/RNA_seq_DrB_novogene/analysis/2_trimmomatic/Trimmed_reads/* .
-mkdir genome
-#Copying data files from colleague
-cp -r /lustre/isaac/scratch/aelshaar/RNA_seq_DrB_novogene/analysis/2_trimmomatic/Trimmed_reads/GCF_000001635.27_GRCm39/ .
-cp -r /lustre/isaac/scratch/aelshaar/RNA_seq_DrB_novogene/analysis/2_trimmomatic/Trimmed_reads/STAR_idx/ .
-```
-```
-#Mapping using Star
-ln -s ../trimmed 
-nano Star_Mapping.qsh
+# Initial Setup
+`ssh pdowker@login.isaac.utk.edu`
 
-sbatch Star_Mapping.qsh
+`cd /lustre/isaac/scratch/pdowker/`
 
+`mkdir trimmed`
+
+`cd trimmed/`
+
+`cp /lustre/isaac/scratch/aelshaar/RNA_seq_DrB_novogene/analysis/2_trimmomatic/Trimmed_reads/* .`
+
+`mkdir genome`
+
+# Data Retrieval 
+``cp -r /lustre/isaac/scratch/aelshaar/RNA_seq_DrB_novogene/analysis/2_trimmomatic/Trimmed_reads/GCF_000001635.27_GRCm39/ .
+cp -r /lustre/isaac/scratch/aelshaar/RNA_seq_DrB_novogene/analysis/2_trimmomatic/Trimmed_reads/STAR_idx/ .``
+
+
+# Mapping Using Star
+`ln -s ../trimmed `
+
+`nano Star_Mapping.qsh`
+
+`sbatch Star_Mapping.qsh`
+
+```
 #!/bin/bash
 #SBATCH -J star-mapTA
 #SBATCH --nodes=1
@@ -54,18 +61,18 @@ STAR \
 
 ```
 
-# Indexing the Transcripts
+# Indexing Transcripts
 
-scp rna.fna pdowker@dtn1.isaac.utk.edu:/lustre/isaac/scratch/pdowker/genome
+`scp rna.fna pdowker@dtn1.isaac.utk.edu:/lustre/isaac/scratch/pdowker/genome`
 
-cat rna.fna GCF_000001635.27_GRCm39/GCF_000001635.27_GRCm39_genomic.fna > transcript.decoy.fna
+`cat rna.fna GCF_000001635.27_GRCm39/GCF_000001635.27_GRCm39_genomic.fna > transcript.decoy.fna`
 
-grep "^>" GCF_000001635.27_GRCm39/GCF_000001635.27_GRCm39_genomic.fna | cut -d " " -f 1 > decoys.txt
+`grep "^>" GCF_000001635.27_GRCm39/GCF_000001635.27_GRCm39_genomic.fna | cut -d " " -f 1 > decoys.txt`
 
-sed -i.bak -e 's/>//g' decoys.txt
+`sed -i.bak -e 's/>//g' decoys.txt`
 
-sbatch salmon_indexing_script.qsh 
-
+`sbatch salmon_indexing_script.qsh `
+```
 #!/bin/bash
 #SBATCH -J index
 #SBATCH --nodes=1
@@ -82,10 +89,9 @@ time /lustre/isaac/proj/UTK0208/rnaseq/software/salmon-1.9.0_linux_x86_64/bin/sa
         -i salmon_transcripts_index \
         --decoys decoys.txt \
         -k 31
+```
 
-````
-
-# Mapping using Salmon
+# Mapping Using Salmon
 
 `cd 1_salmon/`
 
@@ -125,6 +131,6 @@ quant \
 -o $quantdir \
 --threads 6
 ```
-```
+
 
 
