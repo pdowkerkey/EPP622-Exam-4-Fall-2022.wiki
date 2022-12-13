@@ -18,8 +18,112 @@ cp -r /lustre/isaac/scratch/aelshaar/RNA_seq_DrB_novogene/analysis/2_trimmomatic
 cp -r /lustre/isaac/scratch/aelshaar/RNA_seq_DrB_novogene/analysis/2_trimmomatic/Trimmed_reads/STAR_idx/ .
 ```
 ```
+#Mapping using Star
 ln -s ../trimmed 
 nano Star_Mapping.qsh
-sbatch Star_Mapping.qs
+
+sbatch Star_Mapping.qsh
+
+#!/bin/bash
+#SBATCH -J star-mapTA
+#SBATCH --nodes=1
+#SBATCH --ntasks=8
+#SBATCH -A ISAAC-UTK0208
+#SBATCH -p condo-epp622
+#SBATCH -q condo
+#SBATCH -t 01:00:00
+#SBATCH --mem-per-cpu=8G
+#SBATCH --array=1-20
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=pdowker@utk.edu
+
+module load star
+
+readonefile=$(sed -n -e "${SLURM_ARRAY_TASK_ID} p" filenames.txt)
+echo "readonefile is $readonefile"
+
+readtwofile=$(echo $readonefile | sed 's/_1.trimmed.paired.fq/_2.trimmed.paired.fq/')
+echo "readtwofile is $readtwofile"
+
+outprefix=$(echo $readonefile | sed 's/_1.fq//')
+echo "outprefix is $outprefix"
+
+time \
+STAR \
+--genomeDir /lustre/isaac/scratch/pdowker/genome/STAR_idx \
+--runThreadN 8 \
+--readFilesIn $readonefile $readtwofile \
+--outFileNamePrefix $outprefix \
+--outSAMtype BAM SortedByCoordinate \
+--quantMode TranscriptomeSAM GeneCounts
 
 ```
+```
+#After downloading the [transcriptome?] to my personal computer, I needed to index. using the following lines: 
+scp rna.fna pdowker@dtn1.isaac.utk.edu:/lustre/isaac/scratch/pdowker/genome
+
+cat rna.fna GCF_000001635.27_GRCm39/GCF_000001635.27_GRCm39_genomic.fna > transcript.decoy.fna
+
+grep "^>" GCF_000001635.27_GRCm39/GCF_000001635.27_GRCm39_genomic.fna | cut -d " " -f 1 > decoys.txt
+
+sed -i.bak -e 's/>//g' decoys.txt
+
+sbatch salmon_indexing_script.qsh 
+
+#!/bin/bash
+#SBATCH -J index
+#SBATCH --nodes=1
+#SBATCH --ntasks=2
+#SBATCH -A ISAAC-UTK0208
+#SBATCH -p condo-epp622
+#SBATCH -q condo
+#SBATCH -t 01:00:00
+#SBATCH --mem-per-cpu=16G
+
+time /lustre/isaac/proj/UTK0208/rnaseq/software/salmon-1.9.0_linux_x86_64/bin/salmon \
+        index \
+        -t  transcript.decoy.fna \
+        -i salmon_transcripts_index \
+        --decoys decoys.txt \
+        -k 31
+
+````
+```
+#Mapping using my newly constructed index and Salmon
+cd 1_salmon/
+cp ../2_star/filenames.txt .
+cp ../trimmed/*.fq .
+sbatch Salmon_mapping.qsh 
+
+#!/bin/bash
+#SBATCH -J salmonTA
+#SBATCH --nodes=1
+#SBATCH --ntasks=6
+#SBATCH -A ISAAC-UTK0208
+#SBATCH -p condo-epp622
+#SBATCH -q condo
+#SBATCH -t 01:20:00
+#SBATCH --mem-per-cpu=16G
+#SBATCH --array=1-20
+
+readonefile=$(sed -n -e "${SLURM_ARRAY_TASK_ID} p" filenames.txt)
+echo "readonefile is $readonefile"
+readtwofile=$(echo $readonefile | sed 's/_1.trimmed.paired.fq/_2.trimmed.paired.fq/')
+echo "readtwofile is $readtwofile"
+quantdir=$(echo $readonefile | sed 's/_1.trimmed.paried.fq/_quant/')
+echo "quantdir is $quantdir"
+
+time \
+/lustre/isaac/proj/UTK0208/rnaseq/software/salmon-1.9.0_linux_x86_64/bin/salmon \
+quant \
+-i ../genome/salmon_transcripts_index \
+-l IU \
+-1 $readonefile \
+-2 $readtwofile \
+--validateMappings \
+-o $quantdir \
+--threads 6
+```
+```
+
+
