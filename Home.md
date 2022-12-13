@@ -53,8 +53,9 @@ STAR \
 --quantMode TranscriptomeSAM GeneCounts
 
 ```
-```
-#After downloading the [transcriptome?] to my personal computer, I needed to index. using the following lines: 
+
+# Indexing the Transcripts
+
 scp rna.fna pdowker@dtn1.isaac.utk.edu:/lustre/isaac/scratch/pdowker/genome
 
 cat rna.fna GCF_000001635.27_GRCm39/GCF_000001635.27_GRCm39_genomic.fna > transcript.decoy.fna
@@ -83,13 +84,18 @@ time /lustre/isaac/proj/UTK0208/rnaseq/software/salmon-1.9.0_linux_x86_64/bin/sa
         -k 31
 
 ````
-```
-#Mapping using my newly constructed index and Salmon
-cd 1_salmon/
-cp ../2_star/filenames.txt .
-cp ../trimmed/*.fq .
-sbatch Salmon_mapping.qsh 
 
+# Mapping using Salmon
+
+`cd 1_salmon/`
+
+`cp ../2_star/filenames.txt .`
+
+`cp ../trimmed/*.fq .`
+
+`sbatch Salmon_mapping.qsh `
+
+```
 #!/bin/bash
 #SBATCH -J salmonTA
 #SBATCH --nodes=1
@@ -105,7 +111,7 @@ readonefile=$(sed -n -e "${SLURM_ARRAY_TASK_ID} p" filenames.txt)
 echo "readonefile is $readonefile"
 readtwofile=$(echo $readonefile | sed 's/_1.trimmed.paired.fq/_2.trimmed.paired.fq/')
 echo "readtwofile is $readtwofile"
-quantdir=$(echo $readonefile | sed 's/_1.trimmed.paried.fq/_quant/')
+quantdir=$(echo $readonefile | sed 's/_1.trimmed.paired.fq/_quant/')
 echo "quantdir is $quantdir"
 
 time \
