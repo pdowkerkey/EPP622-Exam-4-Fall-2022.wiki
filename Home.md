@@ -137,4 +137,43 @@ quant \
 /lustre/isaac/proj/UTK0208/rnaseq/software/gffread-0.12.7.Linux_x86_64/gffread -E ../genome/GCF_000001635.27_GRCm39/GCF_000001635.27_GRCm39_genomic.gff -T -o GCF_000001635.27_GRCm39_genomic.gtf
 
 ```
+# STAR (again, but with quantification!)
 
+`sbatch Star_Mapping.qsh`
+
+```
+#!/bin/bash
+#SBATCH -J star-mapTA
+#SBATCH --nodes=1
+#SBATCH --ntasks=8
+#SBATCH -A ISAAC-UTK0208
+#SBATCH -p condo-epp622
+#SBATCH -q condo
+#SBATCH -t 01:00:00
+#SBATCH --mem-per-cpu=8G
+#SBATCH --array=1-20
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=pdowker@utk.edu
+
+module load star
+
+readonefile=$(sed -n -e "${SLURM_ARRAY_TASK_ID} p" filenames.txt)
+echo "readonefile is $readonefile"
+
+readtwofile=$(echo $readonefile | sed 's/_1.trimmed.paired.fq/_2.trimmed.paired.fq/')
+echo "readtwofile is $readtwofile"
+
+outprefix=$(echo $readonefile | sed 's/_1.fq//')
+echo "outprefix is $outprefix"
+
+time \
+STAR \
+--genomeDir /lustre/isaac/scratch/pdowker/genome/STAR_idx \
+--runThreadN 8 \
+--readFilesIn $readonefile $readtwofile \
+--outFileNamePrefix $outprefix \
+--outSAMtype BAM SortedByCoordinate \
+--quantMode TranscriptomeSAM GeneCounts \
+--sjdbGTFfile /lustre/isaac/scratch/pdowker/2_star/GCF_000001635.27_GRCm39_genomic.gtf
+
+```
