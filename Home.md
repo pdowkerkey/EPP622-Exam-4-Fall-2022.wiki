@@ -5,19 +5,29 @@ Welcome to the EPP622-Exam-4-Fall-2022 wiki!
 
 `cd /lustre/isaac/scratch/pdowker/`
 
+#I set up/login into Isaac and cd into my file
+
 `cp /lustre/isaac/scratch/aelshaar/RNA_seq_DrB_novogene/analysis/2_trimmomatic/Trimmed_reads/* .`
 
 `cp -r /lustre/isaac/scratch/aelshaar/RNA_seq_DrB_novogene/analysis/2_trimmomatic/Trimmed_reads/GCF_000001635.27_GRCm39/ .`
 
 `cp -r /lustre/isaac/scratch/aelshaar/RNA_seq_DrB_novogene/analysis/2_trimmomatic/Trimmed_reads/STAR_idx/ .`
 
+#Here my colleague needed to grant me access and transfer the trimmed reads and index so I could run analysis on my computer 
+
 
 # Mapping Using Star
 `ln -s ../trimmed `
 
+#I symbolically linked the trimmed reads
+
 `nano Star_Mapping.qsh`
 
+#I wrote a script to run in sbatch
+
 `sbatch Star_Mapping.qsh`
+
+#Using the script below:
 
 ```
 #!/bin/bash
@@ -57,6 +67,8 @@ STAR \
 
 # Indexing Transcripts for Salmon
 
+#Here I needed to index the corresponding genome, so I downloaded to my personal computer and then scp the data into Issac and indexed using the following:
+
 `scp rna.fna pdowker@dtn1.isaac.utk.edu:/lustre/isaac/scratch/pdowker/genome`
 
 ```
@@ -68,7 +80,10 @@ sed -i.bak -e 's/>//g' decoys.txt
 
 ```
 
+#I wrote my index script: 
+
 `sbatch salmon_indexing_script.qsh `
+
 ```
 #!/bin/bash
 #SBATCH -J index
@@ -90,11 +105,15 @@ time /lustre/isaac/proj/UTK0208/rnaseq/software/salmon-1.9.0_linux_x86_64/bin/sa
 
 # Mapping Using Salmon
 
+#Next, I mapped using salmon so I cp my files to my Salmon file for better organization/access
+
 `cd 1_salmon/`
 
 `cp ../2_star/filenames.txt .`
 
 `cp ../trimmed/*.fq .`
+
+#I wrote the following script to submitt:
 
 `sbatch Salmon_mapping.qsh `
 
@@ -130,12 +149,14 @@ quant \
 ```
 # Converting GFF to GTF 
 
+#Here I realized I needed to run STAR again for the quantification, but first needed to convert my .gff to a .gtf file using the following code:
+
 ```
 /lustre/isaac/proj/UTK0208/rnaseq/software/gffread-0.12.7.Linux_x86_64/gffread -E ../genome/GCF_000001635.27_GRCm39/GCF_000001635.27_GRCm39_genomic.gff -T -o GCF_000001635.27_GRCm39_genomic.gtf
 
 ```
 # STAR
-## (again, but with quantification this time!)
+#again, but with quantification this time!
 
 `sbatch Star_Mapping.qsh`
 
@@ -176,6 +197,8 @@ STAR \
 
 ```
 # Genes Star v. Salmon
+
+#Here I was using the grep commands to acquire my desired target genes:
 
 For STAR: 
 
