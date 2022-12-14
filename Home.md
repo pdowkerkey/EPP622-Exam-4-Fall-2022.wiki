@@ -5,13 +5,7 @@ Welcome to the EPP622-Exam-4-Fall-2022 wiki!
 
 `cd /lustre/isaac/scratch/pdowker/`
 
-`mkdir trimmed`
-
-`cd trimmed/`
-
 `cp /lustre/isaac/scratch/aelshaar/RNA_seq_DrB_novogene/analysis/2_trimmomatic/Trimmed_reads/* .`
- 
-`mkdir genome`
 
 `cp -r /lustre/isaac/scratch/aelshaar/RNA_seq_DrB_novogene/analysis/2_trimmomatic/Trimmed_reads/GCF_000001635.27_GRCm39/ .`
 
@@ -61,15 +55,18 @@ STAR \
 
 ```
 
-# Indexing Transcripts
+# Indexing Transcripts for Salmon
 
 `scp rna.fna pdowker@dtn1.isaac.utk.edu:/lustre/isaac/scratch/pdowker/genome`
 
-`cat rna.fna GCF_000001635.27_GRCm39/GCF_000001635.27_GRCm39_genomic.fna > transcript.decoy.fna`
+```
+cat rna.fna GCF_000001635.27_GRCm39/GCF_000001635.27_GRCm39_genomic.fna > transcript.decoy.fna
 
-`grep "^>" GCF_000001635.27_GRCm39/GCF_000001635.27_GRCm39_genomic.fna | cut -d " " -f 1 > decoys.txt`
+grep "^>" GCF_000001635.27_GRCm39/GCF_000001635.27_GRCm39_genomic.fna | cut -d " " -f 1 > decoys.txt
 
-`sed -i.bak -e 's/>//g' decoys.txt`
+sed -i.bak -e 's/>//g' decoys.txt
+
+```
 
 `sbatch salmon_indexing_script.qsh `
 ```
@@ -137,7 +134,8 @@ quant \
 /lustre/isaac/proj/UTK0208/rnaseq/software/gffread-0.12.7.Linux_x86_64/gffread -E ../genome/GCF_000001635.27_GRCm39/GCF_000001635.27_GRCm39_genomic.gff -T -o GCF_000001635.27_GRCm39_genomic.gtf
 
 ```
-# STAR (again, but with quantification!)
+# STAR
+## (again, but with quantification this time!)
 
 `sbatch Star_Mapping.qsh`
 
@@ -177,3 +175,18 @@ STAR \
 --sjdbGTFfile /lustre/isaac/scratch/pdowker/2_star/GCF_000001635.27_GRCm39_genomic.gtf
 
 ```
+# Genes Star v. Salmon
+
+For STAR: 
+
+```
+egrep 'Ctnnb1|Wnt4|Pkm|Fasn' <filename>.ReadsPerGene.out.tab
+
+```
+ 
+For Salmon: 
+```
+cd <file name>_quant/
+egrep 'NM_007614.3|NM_001165902.1|NM_009523.2|NM_001253883.2|NM_011099.4|NM_007988.3|XM_030245556.1' quant.sf
+```
+
